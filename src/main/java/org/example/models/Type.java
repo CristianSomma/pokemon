@@ -1,4 +1,4 @@
-package org.example.managers;
+package org.example.models;
 
-public record Type() {
+public record Type(TypeInfo type) {
 }
