@@ -11,7 +11,7 @@ public class DatabaseManager implements AutoCloseable {
     private static DatabaseManager instance;
     private final Connection connection;
 
-    public DatabaseManager() throws SQLException {
+    private DatabaseManager() throws SQLException {
         this.connection = DriverManager.getConnection(URL);
         buildTables();
     }
@@ -25,7 +25,7 @@ public class DatabaseManager implements AutoCloseable {
 
     private void buildTables() {
         String query = "CREATE TABLE IF NOT EXISTS pokemons (" +
-                "id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT," +
+                "id INTEGER NOT NULL PRIMARY KEY," +
                 "name TEXT NOT NULL UNIQUE," +
                 "types TEXT" +
                 ");";
@@ -71,12 +71,13 @@ public class DatabaseManager implements AutoCloseable {
         if(getPokemonByName(pokemon.getName()) != null)
             return false;
         
-        String query = "INSERT INTO pokemons (name, types)" +
-                " VALUES (?, ?);";
+        String query = "INSERT INTO pokemons (id, name, types)" +
+                " VALUES (?, ?, ?);";
         
         try (PreparedStatement statement = this.connection.prepareStatement(query)) {
-            statement.setString(1, pokemon.getName());
-            statement.setString(2, buildTypes(pokemon.getTypes()));
+            statement.setInt(1, pokemon.getId());
+            statement.setString(2, pokemon.getName());
+            statement.setString(3, buildTypes(pokemon.getTypes()));
             int affectedRows = statement.executeUpdate();
 
             return affectedRows > 0;
